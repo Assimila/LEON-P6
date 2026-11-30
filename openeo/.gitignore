@@ -2,4 +2,4 @@ output*/
 *.tif
 *.nc
 logs.json
-s3cfg.txt
+s3cfg*.txt

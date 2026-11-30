@@ -52,33 +52,33 @@ Further information on s3cmd can be found [here](https://creodias.docs.cloudferr
 Check the properties of your container, in this case `leon-p6`.
 
 ```bash
-$ s3cmd -c s3cfg.txt info s3://leon-p6
+$ s3cmd -c s3cfg.txt info s3://LEON-P6-aux-data
 s3://wpl-stac/ (bucket):
    Location:  default
    Payer:     BucketOwner
    Expiration Rule: none
    Policy:    none
    CORS:      none
-   ACL:       cloud_078856_1: FULL_CONTROL
+   ACL:       [censored]
 ```
 
 enable CORS
 
 ```bash
-$ s3cmd -c s3cfg.txt setcors cors.xml s3://leon-p6
+$ s3cmd -c s3cfg.txt setcors cors.xml s3://LEON-P6-aux-data
 ```
 
 check properties again
 
 ```bash
-$ /usr/bin/s3cmd -c s3cfg.txt info s3://leon-p6
+$ /usr/bin/s3cmd -c s3cfg.txt info s3://LEON-P6-aux-data
 s3://wpl-stac/ (bucket):
    Location:  default
    Payer:     BucketOwner
    Expiration Rule: none
    Policy:    none
    CORS:      <CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><CORSRule><AllowedMethod>GET</AllowedMethod><AllowedOrigin>*</AllowedOrigin><AllowedHeader>*</AllowedHeader></CORSRule></CORSConfiguration>
-   ACL:       cloud_078856_1: FULL_CONTROL
+   ACL:       [censored]
 ```
 
 ## Files
@@ -86,5 +86,13 @@ s3://wpl-stac/ (bucket):
 Push a directory (recursively) to the container, excluding Python files
 
 ```bash
-$ s3cmd -c s3cfg.txt put -r --exclude="*.py" ./natural-forest s3://leon-p6/
+s3cmd -c s3cfg.txt put -r ./natural-forests-2020/tiles s3://LEON-P6-aux-data/natural-forests-2020/
+s3cmd -c s3cfg.txt put -r ./natural-forests-2020/STAC s3://LEON-P6-aux-data/natural-forests-2020/
+s3cmd -c s3cfg.txt put -r ./mean-crops-24-25/tiles s3://LEON-P6-aux-data/mean-crops-24-25/
+s3cmd -c s3cfg.txt put -r ./mean-crops-24-25/STAC s3://LEON-P6-aux-data/mean-crops-24-25/
 ```
+
+## Check STAC browser
+
+- https://browser.moregeo.it/external/s3.waw3-2.cloudferro.com/swift/v1/LEON-P6-aux-data/natural-forests-2020/STAC/collection.json
+- https://browser.moregeo.it/external/s3.waw3-2.cloudferro.com/swift/v1/LEON-P6-aux-data/mean-crops-24-25/STAC/collection.json
