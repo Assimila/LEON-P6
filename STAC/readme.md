@@ -19,17 +19,17 @@ $ tree
 │   ├── catalog.json
 │   └── <collection-1>
 │       ├── collection.json
-│       ├── thumbnail.jpg
+│       ├── thumbnail.png
 │       └── items/
 │           ├── <item-1>.json
 │           └── ...
 ├── data
-│   └── <as provided by the project team>
+│   └── <output experimental dataset as provided by the project team>
 ├── descriptions
 │   ├── <collection-1>.md
 │   └── ...
 ├── thumbnails
-│   ├── <collection-1>.jpg
+│   ├── <collection-1>.png
 │   └── ...
 ├── environment.yml
 ├── readme.md
@@ -54,3 +54,16 @@ update the environment
 ```bash
 conda env update -f environment.yml
 ```
+
+# publish to S3 bucket
+
+in Creodias WAW3-2 region
+
+```bash
+s3cmd -c s3cfg.txt put -r ./data s3://LEON-P6/
+s3cmd -c s3cfg.txt put -r ./STAC s3://LEON-P6/
+```
+
+## Check STAC browser
+
+- https://browser.moregeo.it/external/s3.waw3-2.cloudferro.com/swift/v1/LEON-P6/STAC/catalog.json

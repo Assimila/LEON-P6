@@ -9,3 +9,4 @@ dependencies:
   - rio-stac
   - rio-cogeo
   - rioxarray
+  - geopandas
