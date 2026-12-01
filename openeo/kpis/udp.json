@@ -20,7 +20,7 @@
         "spatial_extent": {
           "from_parameter": "spatial_extent"
         },
-        "url": "https://s3.waw3-2.cloudferro.com/swift/v1/leon-p6/mean-crops-24-25/STAC/collection.json"
+        "url": "https://s3.waw3-2.cloudferro.com/swift/v1/LEON-P6-aux-data/mean-crops-24-25/STAC/collection.json"
       }
     },
     "dropdimension1": {
