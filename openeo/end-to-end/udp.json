@@ -77,6 +77,9 @@
         },
         "temporal_variability_threshold": {
           "from_parameter": "temporal_variability_threshold"
+        },
+        "neighborhood_overlap": {
+          "from_parameter": "neighborhood_overlap"
         }
       },
       "namespace": "https://raw.githubusercontent.com/Assimila/LEON-P6/refs/heads/openeo-on-main/openeo/deforestation/udp.json"
@@ -342,6 +345,15 @@
         "type": "number"
       },
       "default": 0.1,
+      "optional": true
+    },
+    {
+      "name": "neighborhood_overlap",
+      "description": "Overlap of the area filter and the nearest-neighbour fill. Units: pixels. Set this to ceil(min_connected_area / spatial_resolution^2) so a patch of the minimum area is not split by a window edge. The default, 12, is that value at 30 m and 10000 m^2.",
+      "schema": {
+        "type": "number"
+      },
+      "default": 12,
       "optional": true
     }
   ]
