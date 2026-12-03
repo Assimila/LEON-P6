@@ -7,17 +7,14 @@ Each item is a TODO: delete the workaround from our code once the backend suppor
 ## UDP parameters ignored in band math
 
 Native comparisons (`>`, `>=`, `<=`) and arithmetic do not apply UDP
-`Parameter` values. 
+`Parameter` values in band math (`reduce_dimension` over dimension `bands`).
 The backend silently fails!
 
 - https://forum.dataspace.copernicus.eu/t/udp-parameter-not-applied/5282
 
 ### Workaround
 
-A custom UDF `udf/binary_operator.py` in every UDP that thresholds a parameter.
-Used in place of quick native band math.
-
-Inline scripts use native `>` / `>=` / `<=` because they have concrete numbers.
+Use `.apply()` which is [patched](https://github.com/Open-EO/openeo-python-driver/pull/532).
 
 ## Nodata tiling artifacts
 
