@@ -31,7 +31,18 @@ CATALOG_DESCRIPTION = (
     "Uganda. The products describe forest extent, forest loss, cropland "
     "probability, annual forest indicators, and canopy height from 2019 to 2025."
 )
-KEYWORDS = []  # TODO
+
+KEYWORDS = [
+    "forest",
+    "deforestation",
+    "forest conversion",
+    "forest baseline",
+    "canopy height",
+    "cropland",
+    "uganda",
+    "bugoma",
+    "earth observation",
+]
 
 LICENSE = "CC-BY-NC-4.0"
 
@@ -40,13 +51,13 @@ OSC_PROJECT_DESCRIPTION = (DESCRIPTIONS_DIR / "LEON.md").read_text()
 OSC_PROJECT_WEBSITE = "https://www.leon-naturefinance.org/"
 OSC_INITIATIVE = "apex"
 OSC_CONTRACT_NUMBER = "4000146275/24/I-NS"
-OSC_MISSIONS = ["sentinel-1", "GEDI"]  # TODO
+OSC_MISSIONS = ["sentinel-1", "sentinel-2", "GEDI"] 
 
 PROCESSING_DATETIME = datetime.datetime(
-    2026, 1, 1, tzinfo=datetime.timezone.utc
-)  # TODO
+    2026, 4, 16, tzinfo=datetime.timezone.utc
+) 
 
-SCIENTIFIC_PUBLICATIONS: list[utils.scientific_ext.Publication] = []  # TODO
+SCIENTIFIC_PUBLICATIONS: list[utils.scientific_ext.Publication] = [] 
 
 
 # Allowed themes in the PRR are
@@ -64,12 +75,17 @@ THEMES: list[utils.themes_ext.ThemeObject] = [
 ]
 
 
-# TODO
+
 PROVIDERS: list[pystac.Provider] = [
     pystac.Provider(
         name="Assimila",
         roles=[pystac.ProviderRole.PROCESSOR],
         url="https://www.assimila.earth/",
+    ),
+    pystac.Provider(
+        name="London School of Economics and Political Science",
+        roles=[pystac.ProviderRole.PRODUCER],
+        url="https://www.lse.ac.uk/",
     ),
 ]
 
