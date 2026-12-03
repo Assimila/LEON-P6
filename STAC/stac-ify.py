@@ -147,10 +147,7 @@ def years_range(start_year: int, end_year: int) -> TemporalRange:
 
 TREE_HEIGHT_ITEMS = tuple(
     RasterItemSpec(
-        path=(
-            "tree height + deforestation product/"
-            f"bugoma_treeheight_{year}_v10_cog.tif"
-        ),
+        path=f"cogs/bugoma_treeheight_{year}_v10_cog.tif",
         temporal=year_range(year),
         band_name="canopy_height",
         band_description="Predicted canopy-top height.",
@@ -169,7 +166,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="area_type"),),
         items=(
             RasterItemSpec(
-                path="forest_baseline_bugoma_2020.tif",
+                path="cogs/forest_baseline_bugoma_2020_cog.tif",
                 temporal=year_range(2020),
                 band_name="forest_extent",
                 band_description="Binary forest extent: 0 = non-forest; 1 = forest.",
@@ -184,7 +181,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="area_type"),),
         items=(
             RasterItemSpec(
-                path="s1 deforestation tracker/forest_extent_2024.tif",
+                path="cogs/forest_extent_2024_cog.tif",
                 temporal=year_range(2024),
                 band_name="forest_extent",
                 band_description="Binary forest extent: 0 = non-forest; 1 = forest.",
@@ -199,7 +196,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="area_type"),),
         items=(
             RasterItemSpec(
-                path="s1 deforestation tracker/s1_deforestation_mask_20-24.tif",
+                path="cogs/s1_deforestation_mask_20-24_cog.tif",
                 temporal=years_range(2020, 2024),
                 band_name="deforestation",
                 band_description=(
@@ -216,7 +213,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="time", unit="year"),),
         items=(
             RasterItemSpec(
-                path="s1 deforestation tracker/s1_deforestation_year_20-24.tif",
+                path="cogs/s1_deforestation_year_20-24_cog.tif",
                 temporal=years_range(2020, 2024),
                 band_name="deforestation_year",
                 band_description=(
@@ -234,7 +231,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="area_fraction", unit="1"),),
         items=(
             RasterItemSpec(
-                path="meancrops_24-25.tif",
+                path="cogs/meancrops_24-25_cog.tif",
                 temporal=years_range(2024, 2025),
                 band_name="cropland_probability",
                 band_description=(
@@ -275,10 +272,7 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         cf_parameters=(utils.cf_ext.CFObject(name="time", unit="year"),),
         items=(
             RasterItemSpec(
-                path=(
-                    "tree height + deforestation product/"
-                    "deforestation_map_tess_2020_2024_6m.tif"
-                ),
+                path="cogs/deforestation_map_tess_2020_2024_6m_cog.tif",
                 temporal=years_range(2020, 2024),
                 band_name="deforestation_year",
                 band_description=(
