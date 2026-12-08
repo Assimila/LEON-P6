@@ -101,7 +101,11 @@ fails on the backend, because the vector cube is not accepted as a raster cube i
 
 > ProcessParameterInvalid: Expected raster cube but got vector cube.
 
-Without the clip, the admin vector cube's extent widens the Sentinel-1 load to about whole adminstartive boundart.
+Without the clip, the admin vector cube's extent widens the Sentinel-1 load to about the whole administrative boundary area.
+
+Related: see [Vector cube `filter_bbox` not supported](#vector-cube-filter_bbox-not-supported), and
+- https://github.com/Open-EO/openeo-python-driver/issues/219 (Support filter_bbox on vector cubes)
+- https://github.com/Open-EO/openeo-python-driver/issues/220 (Support filter_vector)
 
 ### Workaround
 
