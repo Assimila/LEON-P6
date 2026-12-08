@@ -93,6 +93,9 @@
         "spatial_extent": {
           "from_parameter": "spatial_extent"
         },
+        "adm_boundaries": {
+          "from_parameter": "adm_boundaries"
+        },
         "spatial_resolution": {
           "from_parameter": "spatial_resolution"
         }
@@ -198,13 +201,15 @@
           "type": "null"
         }
       ],
-      "default": {
-        "west": 30.55,
-        "south": 1.07,
-        "east": 31.23,
-        "north": 1.55
-      },
       "optional": true
+    },
+    {
+      "name": "adm_boundaries",
+      "description": "Uganda ADM-4 boundaries (GeoJSON FeatureCollection) already clipped to spatial_extent.",
+      "schema": {
+        "type": "object",
+        "subtype": "geojson"
+      }
     },
     {
       "name": "canopy_cover_threshold",
