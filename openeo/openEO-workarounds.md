@@ -94,6 +94,27 @@ Use Parquet instead.
 
 First, `merge_cubes` into a single datacube, then band-math on the stacked cube. 
 
+## Clipping vector geometries in-graph fails
+
+Clipping the admin boundaries to the requested extent inside the process graph
+fails on the backend, because the vector cube is not accepted as a raster cube input.
+
+> ProcessParameterInvalid: Expected raster cube but got vector cube.
+
+Without the clip, the admin vector cube's extent widens the Sentinel-1 load to about whole adminstartive boundart.
+
+### Workaround
+
+`utils.adm4_boundaries_within_extent()` clips the ADM-4 polygons client-side
+(then intersection with the requested bbox) and passes
+them as the `adm_boundaries` UDP parameter.
+
+Trade-offs:
+- The geometries differ from the source data due to the clipping
+- The clipped boundaries are frozen into the request, so each caller must supply them.
+
+TODO: remove once the backend supports native vector clipping.
+
 # Fixed 🎉
 
 ## Chaining UDPs with intermediate results fails
