@@ -5,15 +5,23 @@ reusable UDP Parameters
 import numpy as np
 from openeo.api.process import Parameter
 
+# Job options the backend applies by default to batch jobs that call the UDP directly.
+# Options passed explicitly to `create_job` take precedence.
+DEFAULT_JOB_OPTIONS = {
+    "executor-memory": "4G",
+    "executor-memoryOverhead": "4G",
+    "python-memory": "disable",
+}
+
 spatial_extent = {
     "west": 30.55,
     "south": 1.07,
     "east": 31.23,
     "north": 1.55,
+    "crs": "EPSG:4326",
 }
 
 SPATIAL_EXTENT = Parameter.spatial_extent(default=spatial_extent)
-
 # Temporal extent is hard-coded for this workflow.
 # TEMPORAL_EXTENT = Parameter.temporal_interval(
 #     name="temporal_extent",

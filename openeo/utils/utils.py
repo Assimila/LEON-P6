@@ -1,3 +1,4 @@
+import json
 import pprint
 import sys
 
@@ -5,6 +6,42 @@ import openeo.processes
 from openeo.api.process import Parameter
 
 import openeo
+
+from . import urls
+
+
+def adm4_boundaries_within_extent(spatial_extent: dict) -> dict:
+    """
+    Load ADM-4 boundaries and clip them to `spatial_extent`.
+
+    This is done client-side so that the KPI geometries do not widen the backend load extent.
+    Geometries are intersected with the bbox so the union of the geometries matches `spatial_extent` exactly.
+    Clipping instead of keeping only fully-contained polygons is required; otherwise the
+    extent shrinks by up to about 0.05 degrees on each side.
+
+    Arguments:
+        spatial_extent: a bounding box dict with west, south, east, north, and optionally crs (EPSG:4326 only).
+
+    Returns:
+        A GeoJSON FeatureCollection dict to pass as the `adm_boundaries` parameter of the KPIs UDP.
+    """
+    import geopandas as gpd
+    import shapely
+
+    crs = str(spatial_extent.get("crs", "EPSG:4326")).upper()
+    if crs not in ("EPSG:4326", "4326"):
+        raise ValueError(f"Expected spatial_extent in EPSG:4326, got {crs}")
+
+    bbox = shapely.box(
+        spatial_extent["west"],
+        spatial_extent["south"],
+        spatial_extent["east"],
+        spatial_extent["north"],
+    )
+    boundaries = gpd.read_file(urls.ADM4_BOUNDARIES_URL)
+    boundaries["geometry"] = boundaries.geometry.intersection(bbox)
+    boundaries = boundaries[~boundaries.geometry.is_empty].copy()
+    return json.loads(boundaries.to_json())
 
 
 def describe_collection(
