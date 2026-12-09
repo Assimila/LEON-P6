@@ -170,41 +170,20 @@
         }
       }
     },
-    "loadurl1": {
-      "process_id": "load_url",
-      "arguments": {
-        "format": "GeoJSON",
-        "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbHumanitarian/UGA/ADM4/geoBoundaries-UGA-ADM4.geojson"
-      }
-    },
-    "applydimension2": {
-      "process_id": "apply_dimension",
+    "runudf2": {
+      "process_id": "run_udf",
       "arguments": {
         "context": {
           "spatial_extent": {
             "from_parameter": "spatial_extent"
           }
         },
-        "data": {
-          "from_node": "loadurl1"
-        },
-        "dimension": "geometry",
-        "process": {
-          "process_graph": {
-            "runudf2": {
-              "process_id": "run_udf",
-              "arguments": {
-                "data": {
-                  "from_parameter": "data"
-                },
-                "runtime": "Python",
-                "udf": "\"\"\"\nThis is an openEO UDF (User Defined Function).\nhttps://open-eo.github.io/openeo-python-client/udf.html\n\nIt targets the \"python\" runtime, version 3.11.\nhttps://openeofed.dataspace.copernicus.eu/?discover=0&udf-runtime=Python\n\"\"\"\n\nimport typing\n\nimport geopandas as gpd\nimport shapely\nimport xarray as xr\nfrom pyproj import CRS, Transformer\nfrom shapely.ops import transform\n\nfrom openeo.udf import inspect\n\nLOG_CODE = \"vectorcube_filter_bbox\"\n\n\nclass BBox(typing.TypedDict):\n    west: float\n    south: float\n    east: float\n    north: float\n    crs: typing.NotRequired[str]  # default: EPSG:4326\n\n\nclass Context(typing.TypedDict):\n    # see spatial_extent in https://openeo.org/documentation/1.0/processes.html#load_collection\n    spatial_extent: BBox\n\n\ndef apply_vectorcube(\n    geometries: gpd.GeoDataFrame, cube: xr.DataArray, context: Context\n) -> tuple[gpd.GeoDataFrame, xr.DataArray]:\n    \"\"\"\n    Filter out geometries that are not completely contained within the spatial extent.\n\n    Arguments:\n        geometries: input geometries as a geopandas.GeoDataFrame.\n            This contains the actual shapely geometries and optional properties.\n        cube: a data cube with dimensions (geometries, time, bands) where time and bands are optional.\n            The dimension \"geometries\" may be called \"geometry\".\n            The coordinates for the geometry dimension are integers\n            and match the index of the geometries in the geometries parameter.\n        context: user-provided arguments.\n    \"\"\"\n    n_geoms = len(geometries)\n    inspect(message=f\"Number of gpd rows = {n_geoms}\", code=LOG_CODE, level=\"info\")\n    inspect(\n        data=cube.sizes, message=\"Input cube dimensions\", code=LOG_CODE, level=\"info\"\n    )\n\n    # parse and validate context\n    spatial_extent = context[\"spatial_extent\"]\n    bbox_crs = spatial_extent.get(\"crs\", \"EPSG:4326\")\n    bbox = shapely.geometry.box(\n        minx=spatial_extent[\"west\"],\n        miny=spatial_extent[\"south\"],\n        maxx=spatial_extent[\"east\"],\n        maxy=spatial_extent[\"north\"],\n    )\n\n    # handle CRS conversion to the CRS of the geopandas dataframe, if necessary\n    source_crs = CRS.from_user_input(bbox_crs)\n    target_crs = geometries.crs or CRS.from_epsg(4326)\n\n    if not source_crs.equals(target_crs):\n        transformer = Transformer.from_crs(source_crs, target_crs, always_xy=True)\n        bbox = transform(transformer.transform, bbox)\n\n    keep = geometries.geometry.within(bbox)  # boolean Series\n\n    n_keep = sum(keep)\n    inspect(\n        message=f\"Keeping {n_keep} of {n_geoms} geometries within bbox\",\n        code=LOG_CODE,\n        level=\"info\",\n    )\n\n    if n_keep == 0:\n        inspect(\n            message=\"No geometries found within bbox\",\n            code=LOG_CODE,\n            level=\"error\",\n        )\n\n    # Series of bool\n    keep_labels = geometries.index[keep]\n    # Reindex\n    # This is necessary because openEO makes some assumptions that the table index is exactly positional.\n    geometries = geometries.loc[keep].reset_index(drop=True)\n\n    # now remove any data from `cube` for the geometries that we dropped\n\n    if \"geometry\" in cube.dims:\n        geom_dim = \"geometry\"\n    elif \"geometries\" in cube.dims:\n        geom_dim = \"geometries\"\n    else:\n        raise ValueError(f\"Cube has no geometry dimension; dims={cube.dims}\")\n\n    cube = cube.sel({geom_dim: keep_labels})\n    cube = cube.assign_coords({geom_dim: geometries.index})\n\n    return geometries, cube\n",
-                "version": "3.11"
-              },
-              "result": true
-            }
-          }
-        }
+        "data": [
+          "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbHumanitarian/UGA/ADM4/geoBoundaries-UGA-ADM4.geojson"
+        ],
+        "runtime": "Python",
+        "udf": "\"\"\"\nThis is an openEO UDF (User Defined Function).\nhttps://open-eo.github.io/openeo-python-client/udf.html\n\nIt targets the \"python\" runtime, version 3.11.\nhttps://openeofed.dataspace.copernicus.eu/?discover=0&udf-runtime=Python\n\nUnlike vectorcube_filter_bbox.py, this UDF does not work on a vector cube.\nIt is called with `run_udf` directly on a plain list and returns a vector cube,\nso the backend dry run (which evaluates `run_udf` on non-cube data) sees the already filtered geometries.\n\"\"\"\n\nimport geopandas as gpd\nimport shapely\nfrom pyproj import CRS, Transformer\nfrom shapely.ops import transform\n\nfrom openeo.udf import FeatureCollection, UdfData, inspect\n\nLOG_CODE = \"vector_source_filter_bbox\"\n\n\ndef filter_geometries(udf_data: UdfData) -> UdfData:\n    \"\"\"\n    Load geometries from a URL and keep only those completely within the spatial extent.\n\n    Arguments (through `udf_data`):\n        structured data: a list with the URL of a vector file (e.g. GeoJSON) as first element.\n        user context: a dict with key `spatial_extent`, an openEO bbox\n            (west, south, east, north and optionally crs, default EPSG:4326).\n\n    Returns:\n        `udf_data` with a single feature collection.\n    \"\"\"\n    url = udf_data.get_structured_data_list()[0].data[0]\n    spatial_extent = udf_data.user_context[\"spatial_extent\"]\n\n    geometries = gpd.read_file(url)\n    n_geoms = len(geometries)\n\n    bbox = shapely.geometry.box(\n        minx=spatial_extent[\"west\"],\n        miny=spatial_extent[\"south\"],\n        maxx=spatial_extent[\"east\"],\n        maxy=spatial_extent[\"north\"],\n    )\n    source_crs = CRS.from_user_input(spatial_extent.get(\"crs\", \"EPSG:4326\"))\n    target_crs = geometries.crs or CRS.from_epsg(4326)\n    if not source_crs.equals(target_crs):\n        transformer = Transformer.from_crs(source_crs, target_crs, always_xy=True)\n        bbox = transform(transformer.transform, bbox)\n\n    geometries = geometries[geometries.geometry.within(bbox)]\n    # openEO requires valid polygons and a positional index\n    geometries = geometries.assign(geometry=shapely.make_valid(geometries.geometry.values))\n    geometries = geometries.reset_index(drop=True)\n\n    inspect(\n        message=f\"Keeping {len(geometries)} of {n_geoms} geometries within bbox\",\n        code=LOG_CODE,\n        level=\"info\",\n    )\n    if len(geometries) == 0:\n        inspect(message=\"No geometries found within bbox\", code=LOG_CODE, level=\"error\")\n\n    udf_data.set_structured_data_list([])\n    udf_data.set_feature_collection_list([FeatureCollection(id=\"geometries\", data=geometries)])\n    return udf_data\n",
+        "version": "3.11"
       }
     },
     "aggregatespatial1": {
@@ -214,7 +193,7 @@
           "from_node": "applydimension1"
         },
         "geometries": {
-          "from_node": "applydimension2"
+          "from_node": "runudf2"
         },
         "reducer": {
           "process_graph": {

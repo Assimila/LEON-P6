@@ -109,16 +109,22 @@ Related: see [Vector cube `filter_bbox` not supported](#vector-cube-filter_bbox-
 
 ### Workaround
 
-The ADM-4 boundaries are loaded in-graph with `load_url` and filtered with the
-`udf/vectorcube_filter_bbox.py` UDF, using the UDP `spatial_extent` parameter as UDF context.
+`udf/vector_source_filter_bbox.py` is run with `run_udf` directly on a plain list
+(`[ADM4_BOUNDARIES_URL]`), with the UDP `spatial_extent` parameter as UDF context.
+It reads the ADM-4 GeoJSON, keeps the geometries completely within the extent, and returns them as a vector cube
+that is passed to `aggregate_spatial`.
+This follows the pattern of a UDF working on a parameter, as in
+[sentinel1_changedetection](https://github.com/ESA-APEx/apex_algorithms/blob/main/algorithm_catalog/gisat/sentinel1_changedetection/openeo_udp/sentinel1_changedetection.json).
+Unlike a UDF on a vector cube (`udf/vectorcube_filter_bbox.py` with `load_url` + `apply_dimension`),
+the backend dry run evaluates `run_udf` on non-cube data, so `load_collection` should only see the filtered geometries.
 
 Trade-offs:
 - Only geometries completely within the extent are kept (no clipping),
   so the union of the geometries can be up to about 0.05 degrees smaller than `spatial_extent` on each side.
+- The UDF must be able to download the GeoJSON from the UDF runtime.
 
-Known problem: on CDSE the Sentinel-1 load may still cover all ADM-4 polygons,
-because the dry run may not apply the in-graph vector UDF. Check the job log for
-`vectorcube_filter_bbox` lines and the `load_collection: SENTINEL1_GRD ... Area:` value.
+Check the job log for `vector_source_filter_bbox` lines and the `load_collection: SENTINEL1_GRD ... Area:` value.
+With the vector-cube UDF on CDSE, the Sentinel-1 load still covered all ADM-4 polygons (about 241,500 km²).
 
 TODO: remove once the backend supports native vector clipping.
 
