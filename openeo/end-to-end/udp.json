@@ -111,6 +111,11 @@
       "subtype": "vector-cube"
     }
   },
+  "default_job_options": {
+    "executor-memory": "4G",
+    "executor-memoryOverhead": "4G",
+    "python-memory": "disable"
+  },
   "parameters": [
     {
       "name": "spatial_extent",
