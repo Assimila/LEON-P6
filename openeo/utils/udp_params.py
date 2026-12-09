@@ -14,10 +14,10 @@ DEFAULT_JOB_OPTIONS = {
 }
 
 spatial_extent = {
-    "west": 30.944,
-    "south": 1.273,
-    "east": 31.044,
-    "north": 1.373,
+    "west": 30.55,
+    "south": 1.07,
+    "east": 31.23,
+    "north": 1.55,
     "crs": "EPSG:4326",
 }
 

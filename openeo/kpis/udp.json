@@ -317,13 +317,6 @@
           "type": "null"
         }
       ],
-      "default": {
-        "west": 30.944,
-        "south": 1.273,
-        "east": 31.044,
-        "north": 1.373,
-        "crs": "EPSG:4326"
-      },
       "optional": true
     },
     {
