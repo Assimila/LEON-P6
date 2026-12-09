@@ -8,7 +8,7 @@ ADM4_BOUNDARIES_URL = "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/rel
 
 # TODO: point to branch: main
 GIT_REPO = "JeroenWannijn/LEON-P6"
-GIT_BRANCH = "openeo-on-main"
+GIT_BRANCH = "test/vector-udf"
 
 GIT_BASE = urljoin(
     "https://raw.githubusercontent.com/",
