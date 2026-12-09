@@ -7,7 +7,7 @@ MEAN_CROPS_STAC = "https://s3.waw3-2.cloudferro.com/swift/v1/LEON-P6-aux-data/me
 ADM4_BOUNDARIES_URL = "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbHumanitarian/UGA/ADM4/geoBoundaries-UGA-ADM4.geojson"
 
 # TODO: point to branch: main
-GIT_REPO = "Assimila/LEON-P6"
+GIT_REPO = "JeroenWannijn/LEON-P6"
 GIT_BRANCH = "openeo-on-main"
 
 GIT_BASE = urljoin(
