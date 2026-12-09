@@ -111,20 +111,21 @@ Related: see [Vector cube `filter_bbox` not supported](#vector-cube-filter_bbox-
 
 `udf/vector_source_filter_bbox.py` is run with `run_udf` directly on a plain list
 (`[ADM4_BOUNDARIES_URL]`), with the UDP `spatial_extent` parameter as UDF context.
-It reads the ADM-4 GeoJSON, keeps the geometries completely within the extent, and returns them as a vector cube
+It reads the ADM-4 GeoJSON, clips the geometries to the extent, and returns them as a vector cube
 that is passed to `aggregate_spatial`.
 This follows the pattern of a UDF working on a parameter, as in
 [sentinel1_changedetection](https://github.com/ESA-APEx/apex_algorithms/blob/main/algorithm_catalog/gisat/sentinel1_changedetection/openeo_udp/sentinel1_changedetection.json).
 Unlike a UDF on a vector cube (`udf/vectorcube_filter_bbox.py` with `load_url` + `apply_dimension`),
-the backend dry run evaluates `run_udf` on non-cube data, so `load_collection` should only see the filtered geometries.
+the backend dry run evaluates `run_udf` on non-cube data, so `load_collection` only sees the clipped geometries.
+Verified on CDSE: `load_collection: SENTINEL1_GRD ... Area: 123 km²` for the 0.1 degree test extent,
+versus about 241,500 km² (all ADM-4 polygons) with the vector-cube UDF.
+
+Clipping, rather than keeping only geometries completely within the extent, is required:
+ADM-4 units are often larger than the extent (for the 0.1 degree test extent, none is fully within it).
 
 Trade-offs:
-- Only geometries completely within the extent are kept (no clipping),
-  so the union of the geometries can be up to about 0.05 degrees smaller than `spatial_extent` on each side.
+- KPIs are computed for the part of each administrative unit inside the extent.
 - The UDF must be able to download the GeoJSON from the UDF runtime.
-
-Check the job log for `vector_source_filter_bbox` lines and the `load_collection: SENTINEL1_GRD ... Area:` value.
-With the vector-cube UDF on CDSE, the Sentinel-1 load still covered all ADM-4 polygons (about 241,500 km²).
 
 TODO: remove once the backend supports native vector clipping.
 
