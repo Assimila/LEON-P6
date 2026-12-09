@@ -109,13 +109,16 @@ Related: see [Vector cube `filter_bbox` not supported](#vector-cube-filter_bbox-
 
 ### Workaround
 
-`utils.adm4_boundaries_within_extent()` clips the ADM-4 polygons client-side
-(then intersection with the requested bbox) and passes
-them as the `adm_boundaries` UDP parameter.
+The ADM-4 boundaries are loaded in-graph with `load_url` and filtered with the
+`udf/vectorcube_filter_bbox.py` UDF, using the UDP `spatial_extent` parameter as UDF context.
 
 Trade-offs:
-- The geometries differ from the source data due to the clipping
-- The clipped boundaries are frozen into the request, so each caller must supply them.
+- Only geometries completely within the extent are kept (no clipping),
+  so the union of the geometries can be up to about 0.05 degrees smaller than `spatial_extent` on each side.
+
+Known problem: on CDSE the Sentinel-1 load may still cover all ADM-4 polygons,
+because the dry run may not apply the in-graph vector UDF. Check the job log for
+`vectorcube_filter_bbox` lines and the `load_collection: SENTINEL1_GRD ... Area:` value.
 
 TODO: remove once the backend supports native vector clipping.
 
