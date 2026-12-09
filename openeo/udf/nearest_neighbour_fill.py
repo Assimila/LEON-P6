@@ -56,9 +56,14 @@ def nearest_neighbour_fill(data: np.ndarray, mask: np.ndarray) -> np.ndarray:
     candidate_mask = np.isfinite(data) & ~mask_bool
 
     if not candidate_mask.any():
-        # just exploding here is rather abrupt, and difficult to debug.
-        # perhaps we should log a warning and fill with some fallback value?
-        raise ValueError("no finite valued pixels available for replacement")
+        # If no source pixels in this tile available, skip fill (can occur e.g. at the coverage/mask edges).
+        # May revisit: larger overlap, or fill from valid pixels outside the 256 px window.
+        inspect(
+            message="no finite candidates in tile; skipping fill",
+            code=LOG_CODE,
+            level="warning",
+        )
+        return data.copy()
 
     # scipy.ndimage.distance_transform_edt computes, for each True pixel, the
     # Euclidean distance to the nearest False pixel.
@@ -90,8 +95,8 @@ def apply_datacube(cube: xr.DataArray, context: Context) -> xr.DataArray:
         - "mask": truthy finite = pixels to fill.
             NaN (nodata) is ignored - those pixels are left unchanged.
 
-    If there are masked pixels, but no finite valued pixels in the data band,
-    raise an error.
+    If there are masked pixels but no finite valued pixels in the data band,
+    masked pixels are left unchanged.
 
     Arguments:
         cube: xarray DataArray
