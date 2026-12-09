@@ -50,7 +50,10 @@ This seems to work most of the time, but intermediate results must be checked ma
 
 ### Workaround
 
-Custom UDF `udf/vectorcube_filter_bbox.py` instead of native `filter_bbox` predefined process.
+Custom UDF instead of native `filter_bbox` predefined process.
+`udf/vector_source_filter_bbox.py` (run with `run_udf` on a plain list) is used in the KPIs UDP,
+see [Clipping vector geometries in-graph fails](#clipping-vector-geometries-in-graph-fails).
+`udf/vectorcube_filter_bbox.py` works on a vector cube (`apply_dimension`), but is not applied in the backend dry run.
 
 ## Almost no vector-cube processing
 
