@@ -50,7 +50,10 @@ This seems to work most of the time, but intermediate results must be checked ma
 
 ### Workaround
 
-Custom UDF `udf/vectorcube_filter_bbox.py` instead of native `filter_bbox` predefined process.
+Custom UDF instead of native `filter_bbox` predefined process.
+`udf/vector_source_filter_bbox.py` (run with `run_udf` on a plain list) is used in the KPIs UDP,
+see [Clipping vector geometries in-graph fails](#clipping-vector-geometries-in-graph-fails).
+`udf/vectorcube_filter_bbox.py` works on a vector cube (`apply_dimension`), but is not applied in the backend dry run.
 
 ## Almost no vector-cube processing
 
@@ -93,6 +96,41 @@ Use Parquet instead.
 ### Workaround
 
 First, `merge_cubes` into a single datacube, then band-math on the stacked cube. 
+
+## Clipping vector geometries in-graph fails
+
+Clipping the admin boundaries to the requested extent inside the process graph
+fails on the backend, because the vector cube is not accepted as a raster cube input.
+
+> ProcessParameterInvalid: Expected raster cube but got vector cube.
+
+Without the clip, the admin vector cube's extent widens the Sentinel-1 load to about the whole administrative boundary area.
+
+Related: see [Vector cube `filter_bbox` not supported](#vector-cube-filter_bbox-not-supported), and
+- https://github.com/Open-EO/openeo-python-driver/issues/219 (Support filter_bbox on vector cubes)
+- https://github.com/Open-EO/openeo-python-driver/issues/220 (Support filter_vector)
+
+### Workaround
+
+`udf/vector_source_filter_bbox.py` is run with `run_udf` directly on a plain list
+(`[ADM4_BOUNDARIES_URL]`), with the UDP `spatial_extent` parameter as UDF context.
+It reads the ADM-4 GeoJSON, clips the geometries to the extent, and returns them as a vector cube
+that is passed to `aggregate_spatial`.
+This follows the pattern of a UDF working on a parameter, as in
+[sentinel1_changedetection](https://github.com/ESA-APEx/apex_algorithms/blob/main/algorithm_catalog/gisat/sentinel1_changedetection/openeo_udp/sentinel1_changedetection.json).
+Unlike a UDF on a vector cube (`udf/vectorcube_filter_bbox.py` with `load_url` + `apply_dimension`),
+the backend dry run evaluates `run_udf` on non-cube data, so `load_collection` only sees the clipped geometries.
+Verified on CDSE: `load_collection: SENTINEL1_GRD ... Area: 123 km²` for the 0.1 degree test extent,
+versus about 241,500 km² (all ADM-4 polygons) with the vector-cube UDF.
+
+Clipping, rather than keeping only geometries completely within the extent, is required:
+ADM-4 units are often larger than the extent (for the 0.1 degree test extent, none is fully within it).
+
+Trade-offs:
+- KPIs are computed for the part of each administrative unit inside the extent.
+- The UDF must be able to download the GeoJSON from the UDF runtime.
+
+TODO: remove once the backend supports native vector clipping.
 
 # Fixed 🎉
 

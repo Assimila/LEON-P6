@@ -76,7 +76,10 @@
         "ellipsoid_incidence_angle": false,
         "local_incidence_angle": false,
         "mask": false,
-        "noise_removal": true
+        "noise_removal": true,
+        "options": {
+          "implementation_version": "3"
+        }
       }
     },
     "applyneighborhood1": {
@@ -600,12 +603,6 @@
           "type": "null"
         }
       ],
-      "default": {
-        "west": 30.55,
-        "south": 1.07,
-        "east": 31.23,
-        "north": 1.55
-      },
       "optional": true
     },
     {
@@ -683,5 +680,10 @@
       "default": -2.0,
       "optional": true
     }
-  ]
+  ],
+  "default_job_options": {
+    "executor-memory": "4G",
+    "executor-memoryOverhead": "4G",
+    "python-memory": "disable"
+  }
 }
