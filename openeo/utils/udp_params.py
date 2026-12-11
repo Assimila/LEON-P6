@@ -86,8 +86,8 @@ SPECKLE_FILTER_TEMPORAL_WINDOW = Parameter.number(
 SPATIAL_RESOLUTION = Parameter.number(
     name="spatial_resolution",
     description=(
-        "The spatial resolution to process. Units: meters. ",
-        "Data are resampled to this resolution. ",
+        "The spatial resolution to process. Units: meters. "
+        "Data are resampled to this resolution. "
     ),
     default=30,
 )
