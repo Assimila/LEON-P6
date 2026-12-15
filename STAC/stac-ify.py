@@ -387,14 +387,15 @@ def build_raster_item(spec: RasterItemSpec) -> pystac.Item:
     return item
 
 
-def geojson_geometry(
-    path: Path,
-) -> tuple[dict | None, list[float] | None]:
+def geojson_geometry(path: Path) -> tuple[dict, list[float]]:
     """Return a geometry and bbox spanning all non-null GeoJSON geometries.
 
     Returns:
-        A tuple containing the combined geometry in EPSG:4326 and its
-        `[west, south, east, north]` bounding box.
+        A tuple containing (1) the combined geometry in EPSG:4326 
+        and (2) its `[west, south, east, north]` bounding box.
+
+    Raises:
+        ValueError: If the file has no CRS or no geometry.
     """
     frame = gpd.read_file(path)
     if frame.crs is None:
@@ -402,7 +403,7 @@ def geojson_geometry(
 
     geometry = frame.to_crs("EPSG:4326").geometry.union_all()
     if geometry.is_empty:
-        return None, None
+        raise ValueError(f"No geometry in {path}")
 
     return mapping(geometry), list(geometry.bounds)
 
