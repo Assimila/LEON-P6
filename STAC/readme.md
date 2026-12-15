@@ -36,6 +36,12 @@ $ tree
 └── stac-ify.py
 ```
 
+1. Create the `data` directory, 
+from the sharepoint folder `09 - Work Packages/WP 2 Pilot Development/Deliverables/D2.5_Output_Experimental_Dataset/V2/P6_data`.
+2. Create and activate the conda environment
+3. run `stac-ify.py` to create the STAC catalogue
+4. push data/ and STAC/ to the S3 bucket
+
 # create conda environment
 
 ```bash
