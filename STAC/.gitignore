@@ -225,3 +225,4 @@ __marimo__/
 data/
 STAC/
 *.docx
+s3cfg*.txt
