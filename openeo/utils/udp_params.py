@@ -114,14 +114,14 @@ TEMPORAL_VARIABILITY_THRESHOLD = Parameter.number(
 FLATTENING_THRESHOLD = Parameter.number(
     name="flattening_threshold",
     description="Exclude any pixels with flattening below this threshold. Units: dimensionless",
-    default=0.12,
+    default=0.18,
 )
 
-# `2_deforestation_tracker.ipynb` has this = 18.3, at p95 after applying all other masks.
+# `2_deforestation_tracker.ipynb` has this = 18.3, at p95 after applying all other masks. Updated for openEO implementation.
 LOGISTIC_SSE_THRESHOLD = Parameter.number(
     name="logistic_sse_threshold",
     description="Exclude any pixels with Sum of Squared Errors (SSE) above this threshold. Units: dB^2",
-    default=18.3,
+    default=80,
 )
 
 CROPLAND_PROBABILITY_THRESHOLD = Parameter.number(

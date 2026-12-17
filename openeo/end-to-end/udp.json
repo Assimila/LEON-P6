@@ -325,7 +325,7 @@
       "schema": {
         "type": "number"
       },
-      "default": 0.12,
+      "default": 0.18,
       "optional": true
     },
     {
@@ -334,7 +334,7 @@
       "schema": {
         "type": "number"
       },
-      "default": 18.3,
+      "default": 80,
       "optional": true
     },
     {
