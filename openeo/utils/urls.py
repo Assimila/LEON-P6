@@ -6,7 +6,7 @@ MEAN_CROPS_STAC = "https://s3.waw3-2.cloudferro.com/swift/v1/LEON-P6-aux-data/me
 
 # TODO: point to branch: main
 GIT_REPO = "Assimila/LEON-P6"
-GIT_BRANCH = "openeo-on-main"
+GIT_BRANCH = "spatial-extent-refactor"
 
 GIT_BASE = urljoin(
     "https://raw.githubusercontent.com/",
