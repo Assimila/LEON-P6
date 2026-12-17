@@ -41,6 +41,9 @@ def buffer_spatial_extent(
     The returned `PGNode` can be passed as `spatial_extent` to
     `openeo.Connection.load_collection`.
 
+    This is known to cause a log message:
+    WARNING:openeo.rest.connection:Preflight process graph validation raised: [FeatureUnsupported] run_udf is not supported in validation mode.
+
     Arguments:
         connection: Active openEO connection
         extent: An openEO bounding box, or a GeoJSON feature collection.
