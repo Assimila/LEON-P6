@@ -5,14 +5,32 @@ reusable UDP Parameters
 import numpy as np
 from openeo.api.process import Parameter
 
-spatial_extent = {
-    "west": 30.55,
-    "south": 1.07,
-    "east": 31.23,
-    "north": 1.55,
-}
+from . import aoi
 
-SPATIAL_EXTENT = Parameter.spatial_extent(default=spatial_extent)
+_spatial_extent_schema = Parameter.spatial_extent().schema
+_bbox_schema = _spatial_extent_schema[0]
+if _bbox_schema["title"] != "Bounding Box" or _bbox_schema["subtype"] != "bounding-box":
+    raise ValueError(f"Expected Bounding Box schema, got {_bbox_schema}")
+_geojson_schema = Parameter.geojson(name="spatial_extent").schema
+
+# this is a custom spatial extent Parameter that can be either...
+# (1) a bounding box
+# (2) a GeoJSON feature collection
+SPATIAL_EXTENT = Parameter(
+    name="spatial_extent",
+    description="TODO",
+    schema=[
+        _bbox_schema,
+        _geojson_schema,
+    ],
+    default=aoi.kyangwali(),
+)
+
+GEOJSON_FEATURE_COLLECTION = Parameter.geojson(
+    name="geojson_feature_collection",
+    default=aoi.kyangwali(),
+)
+
 
 # Temporal extent is hard-coded for this workflow.
 # TEMPORAL_EXTENT = Parameter.temporal_interval(
